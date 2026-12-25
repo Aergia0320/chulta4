@@ -574,19 +574,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 5px 2px;
+      gap: 2px;
+      padding: 4px 4px 2px;
+      min-width: 0;
     }
 
     .day-num {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-2);
-      width: 21px;
-      height: 21px;
+      width: 20px;
+      height: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .day-hol-name {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--sun);
+      opacity: 0.92;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+      letter-spacing: -0.03em;
+    }
+    .day-hol-name.other { opacity: 0.35; }
+    .pill.holiday {
+      background: rgba(217, 122, 122, 0.14);
+      color: var(--sun);
+      border-color: rgba(217, 122, 122, 0.38);
     }
     .day-num.sun { color: var(--sun); }
     .day-num.sat { color: var(--sat); }
@@ -1449,7 +1470,85 @@
       { label: "야간 22~07", start: "22:00", end: "07:00" }
     ];
 
+    // 대한민국 법정 공휴일 · 대체공휴일 · 선거일 (2026~2028, 한국천문연구원 합삭 KST 기준)
+    const KR_HOLIDAYS = {
+      // 2026
+      "2026-01-01": ["신정", "신정"],
+      "2026-02-16": ["설연휴", "설날 연휴"],
+      "2026-02-17": ["설날", "설날"],
+      "2026-02-18": ["설연휴", "설날 연휴"],
+      "2026-03-01": ["삼일절", "삼일절"],
+      "2026-03-02": ["대체휴일", "대체공휴일 (삼일절)"],
+      "2026-05-05": ["어린이날", "어린이날"],
+      "2026-05-24": ["부처님", "부처님오신날"],
+      "2026-05-25": ["대체휴일", "대체공휴일 (부처님오신날)"],
+      "2026-06-03": ["지방선거", "제9회 전국동시지방선거"],
+      "2026-06-06": ["현충일", "현충일"],
+      "2026-08-15": ["광복절", "광복절"],
+      "2026-08-17": ["대체휴일", "대체공휴일 (광복절)"],
+      "2026-09-24": ["추석연휴", "추석 연휴"],
+      "2026-09-25": ["추석", "추석"],
+      "2026-09-26": ["추석연휴", "추석 연휴"],
+      "2026-10-03": ["개천절", "개천절"],
+      "2026-10-05": ["대체휴일", "대체공휴일 (개천절)"],
+      "2026-10-09": ["한글날", "한글날"],
+      "2026-12-25": ["성탄절", "성탄절"],
+      // 2027
+      "2027-01-01": ["신정", "신정"],
+      "2027-02-06": ["설연휴", "설날 연휴"],
+      "2027-02-07": ["설날", "설날"],
+      "2027-02-08": ["설연휴", "설날 연휴"],
+      "2027-02-09": ["대체휴일", "대체공휴일 (설날)"],
+      "2027-03-01": ["삼일절", "삼일절"],
+      "2027-05-05": ["어린이날", "어린이날"],
+      "2027-05-13": ["부처님", "부처님오신날"],
+      "2027-06-06": ["현충일", "현충일"],
+      "2027-08-15": ["광복절", "광복절"],
+      "2027-08-16": ["대체휴일", "대체공휴일 (광복절)"],
+      "2027-09-14": ["추석연휴", "추석 연휴"],
+      "2027-09-15": ["추석", "추석"],
+      "2027-09-16": ["추석연휴", "추석 연휴"],
+      "2027-10-03": ["개천절", "개천절"],
+      "2027-10-04": ["대체휴일", "대체공휴일 (개천절)"],
+      "2027-10-09": ["한글날", "한글날"],
+      "2027-10-11": ["대체휴일", "대체공휴일 (한글날)"],
+      "2027-12-25": ["성탄절", "성탄절"],
+      "2027-12-27": ["대체휴일", "대체공휴일 (성탄절)"],
+      // 2028
+      "2028-01-01": ["신정", "신정"],
+      "2028-01-26": ["설연휴", "설날 연휴"],
+      "2028-01-27": ["설날", "설날"],
+      "2028-01-28": ["설연휴", "설날 연휴"],
+      "2028-03-01": ["삼일절", "삼일절"],
+      "2028-04-12": ["총선", "제23회 국회의원선거"],
+      "2028-05-02": ["부처님", "부처님오신날"],
+      "2028-05-05": ["어린이날", "어린이날"],
+      "2028-06-06": ["현충일", "현충일"],
+      "2028-08-15": ["광복절", "광복절"],
+      "2028-10-02": ["추석연휴", "추석 연휴"],
+      "2028-10-03": ["추석·개천", "개천절 · 추석"],
+      "2028-10-04": ["추석연휴", "추석 연휴"],
+      "2028-10-05": ["대체휴일", "대체공휴일 (추석·개천절)"],
+      "2028-10-09": ["한글날", "한글날"],
+      "2028-12-25": ["성탄절", "성탄절"]
+    };
+
+    function getHoliday(ymd) {
+      const h = KR_HOLIDAYS[ymd];
+      return h ? { short: h[0], full: h[1] } : null;
+    }
+
     const CHANGELOGS = [
+      {
+        version: "v3.2.0",
+        date: "2026-12-25",
+        title: "2026~2028년 대한민국 공휴일 · 대체공휴일 반영",
+        items: [
+          "2026년, 2027년, 2028년 법정 공휴일·대체공휴일·선거일을 달력에 빨간 날과 명칭으로 표시",
+          "날짜 상세 시트에서 공휴일 정식 명칭(예: 대체공휴일 (설날), 제23회 국회의원선거) 확인 가능",
+          "디데이 → 빈 날 추천 알고리즘에 평일 공휴일 가중치 및 포함된 공휴일 안내 반영"
+        ]
+      },
       {
         version: "v3.1.0",
         date: "2026-11-30",
@@ -2728,10 +2827,11 @@
 
         const bgCells = week.map((d, idx) => {
           const doodle = state.doodles[d.ymd];
+          const hol = getHoliday(d.ymd);
           const hasImg = state.showDoodles && doodle && doodle.image;
           const mCls = matchLevels[idx] ? `match-${matchLevels[idx]}` : "";
           return `
-            <div class="day-bg-cell ${d.inMonth ? "" : "other-month"} ${d.ymd === state.selectedDay ? "selected-day" : ""} ${mCls}" data-day="${d.ymd}">
+            <div class="day-bg-cell ${d.inMonth ? "" : "other-month"} ${d.ymd === state.selectedDay ? "selected-day" : ""} ${mCls}" data-day="${d.ymd}"${hol ? ` title="${esc(hol.full)}"` : ""}>
               ${hasImg ? `<img class="doodle-thumb" src="${doodle.image}" alt="" />` : ""}
             </div>
           `;
@@ -2739,12 +2839,14 @@
 
         const numCells = week.map((d, idx) => {
           const doodle = state.doodles[d.ymd];
+          const hol = getHoliday(d.ymd);
           const hasNote = doodle && (doodle.image || (doodle.memo && doodle.memo.trim()));
-          const dowCls = d.dow === 0 ? "sun" : (d.dow === 6 ? "sat" : "");
+          const dowCls = (d.dow === 0 || hol) ? "sun" : (d.dow === 6 ? "sat" : "");
           const ml = matchLevels[idx];
           return `
             <div class="day-num-wrap">
               <span class="day-num tabular ${dowCls} ${d.inMonth ? "" : "other"} ${d.ymd === today ? "today" : ""}">${d.day}</span>
+              ${hol ? `<span class="day-hol-name ${d.inMonth ? "" : "other"}">${esc(hol.short)}</span>` : ""}
               <span class="day-indicators">
                 ${ml === "best" || ml === "good" ? `<span class="match-pip ${ml}"></span>` : ""}
                 ${hasNote ? `<span class="day-note-dot" title="메모/낙서 있음"></span>` : ""}
@@ -3027,11 +3129,16 @@
         let targetWorkConflictDays = 0;
         let myConflict = false;
         let weekendDays = 0;
+        let weekdayHolidayDays = 0;
+        const holidayNames = [];
 
         for (let k = 0; k < daysLen; k++) {
           const cur = addDays(s, k);
           const dow = parseYMD(cur).getDay();
+          const hol = getHoliday(cur);
           if (dow === 0 || dow === 6) weekendDays++;
+          else if (hol) weekdayHolidayDays++;
+          if (hol) holidayNames.push(hol.short);
 
           for (const ev of getAllEvents()) {
             if (ev.startDate <= cur && ev.endDate >= cur) {
@@ -3054,11 +3161,11 @@
 
         let score = 0;
         if (state.recStrategy === "max_meet") {
-          score = outPeople.size * 30 + targetOutOverlapDays * 10 - workPeople.size * 12 - targetWorkConflictDays * 4 + weekendDays * 4;
+          score = outPeople.size * 30 + targetOutOverlapDays * 10 - workPeople.size * 12 - targetWorkConflictDays * 4 + weekendDays * 4 + weekdayHolidayDays * 5;
         } else if (state.recStrategy === "target_people") {
-          score = targetOutOverlapDays * 25 - targetWorkConflictDays * 18 + weekendDays * 3;
+          score = targetOutOverlapDays * 25 - targetWorkConflictDays * 18 + weekendDays * 3 + weekdayHolidayDays * 4;
         } else {
-          score = 100 - (outPeople.size * 20 + workPeople.size * 15) - weekendDays * 2;
+          score = 100 - (outPeople.size * 20 + workPeople.size * 15) - weekendDays * 2 - weekdayHolidayDays * 2;
         }
 
         candidates.push({
@@ -3067,7 +3174,8 @@
           score,
           outPeople: Array.from(outPeople),
           workPeople: Array.from(workPeople),
-          weekendDays
+          weekendDays,
+          holidayNames
         });
       }
 
@@ -3149,7 +3257,7 @@
                       </div>
                       <div style="font-size:12px;color:var(--text-2);display:flex;flex-direction:column;gap:2px;">
                         <span>출타 겹침: ${r.outPeople.length ? esc(r.outPeople.join(", ")) : "없음"}</span>
-                        <span>알바·개인 일정: ${r.workPeople.length ? esc(r.workPeople.join(", ")) : "없음"} · 주말 ${r.weekendDays}일 포함</span>
+                        <span>알바·개인 일정: ${r.workPeople.length ? esc(r.workPeople.join(", ")) : "없음"} · 주말 ${r.weekendDays}일${r.holidayNames.length ? ` · 공휴일 ${r.holidayNames.length}일(${esc(r.holidayNames.slice(0, 2).join(", "))}${r.holidayNames.length > 2 ? " 등" : ""})` : ""} 포함</span>
                       </div>
                     </div>
                     <span class="pill tabular">D-${diffDays(todayYMD(), r.startDate)}</span>
@@ -3627,7 +3735,13 @@
         `;
       }
 
+      const hol = getHoliday(ymd);
       openSheet(`${ymd} (${WEEKDAYS[parseYMD(ymd).getDay()]})`, `
+        ${hol ? `
+        <div style="margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+          <span class="pill holiday">공휴일</span>
+          <strong style="font-size:13px;color:var(--sun);">${esc(hol.full)}</strong>
+        </div>` : ""}
         <div style="margin-bottom:12px;">
           <button class="btn-accent lg" id="sheet-add-day-ev" type="button">+ 이 날짜에 일정 추가</button>
         </div>
